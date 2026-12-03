@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For You, Nailull — Special Birthday</title>
+  <link rel="stylesheet" href="halaman.css" />
+</head>
+<body>
+
+  <!-- =========================================================
+       TAHAP 1: HALAMAN LOGIN (SECRET CODE / PIN SCREEN)
+       ========================================================= -->
+  <section id="stage-login" class="stage active" aria-label="Halaman Kunci PIN">
+    <div class="login-card">
+      <div class="tulip-badge" aria-hidden="true">
+        <svg class="login-tulip-svg" viewBox="0 0 120 140" width="76" height="88">
+          <defs>
+            <linearGradient id="petalMain" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FF9EBB" />
+              <stop offset="55%" stop-color="#F46B9B" />
+              <stop offset="100%" stop-color="#C93B76" />
+            </linearGradient>
+            <linearGradient id="petalSide" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#FFB6CE" />
+              <stop offset="100%" stop-color="#D84A85" />
+            </linearGradient>
+            <linearGradient id="stemGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#52B788" />
+              <stop offset="100%" stop-color="#2D6A4F" />
+            </linearGradient>
+          </defs>
+          <path d="M60 68 Q58 102 60 134" stroke="url(#stemGrad)" stroke-width="5" stroke-linecap="round" fill="none" />
+          <path d="M59 116 C36 110, 26 88, 34 72 C46 84, 55 98, 59 116 Z" fill="#40916C" />
+          <path d="M61 106 C82 98, 92 78, 84 62 C72 74, 65 88, 61 106 Z" fill="#52B788" />
+          <path d="M60 16 C44 26, 36 44, 42 62 C48 70, 72 70, 78 62 C84 44, 76 26, 60 16 Z" fill="url(#petalMain)" />
+          <path d="M38 30 C30 46, 36 66, 54 68 C48 54, 46 40, 38 30 Z" fill="url(#petalSide)" />
+          <path d="M82 30 C90 46, 84 66, 66 68 C72 54, 74 40, 82 30 Z" fill="url(#petalSide)" />
+        </svg>
+      </div>
+
+      <h1 class="login-title">For You</h1>
+      <p class="login-subtitle">Enter the secret code</p>
+
+      <div id="pin-dots" class="pin-dots" role="status" aria-label="Indikator PIN 6 digit">
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+      </div>
+
+      <div class="keypad" role="group" aria-label="Tombol angka PIN">
+        <button type="button" class="key-btn" data-key="1">1</button>
+        <button type="button" class="key-btn" data-key="2">2</button>
+        <button type="button" class="key-btn" data-key="3">3</button>
+
+        <button type="button" class="key-btn" data-key="4">4</button>
+        <button type="button" class="key-btn" data-key="5">5</button>
+        <button type="button" class="key-btn" data-key="6">6</button>
+
+        <button type="button" class="key-btn" data-key="7">7</button>
+        <button type="button" class="key-btn" data-key="8">8</button>
+        <button type="button" class="key-btn" data-key="9">9</button>
+
+        <button type="button" class="key-btn key-action" data-action="delete" aria-label="Hapus digit">×</button>
+        <button type="button" class="key-btn" data-key="0">0</button>
+        <button type="button" class="key-btn key-action" data-action="enter" aria-label="Masukkan PIN">↵</button>
+      </div>
+
+      <p class="login-hint">Hint: Buket yang aku kasih 💕</p>
+    </div>
+  </section>
+
+
+  <!-- =========================================================
+       TAHAP 2: MENU BOX UTAMA (3 OPSI + OPSI KE-4 KOTAK SURAT)
+       ========================================================= -->
+  <section id="stage-menu" class="stage hidden" aria-label="Menu Utama">
+    <div class="menu-modal">
+      <div class="menu-header">
+        <span class="menu-badge">Special Day ✨</span>
+        <h2 class="menu-title">Selamat Ulang Tahun!</h2>
+        <p class="menu-desc">
+          Ada 3 kejutan kecil yang sudah disiapkan khusus untuk hari spesialmu. Silakan pilih satu per satu:
+        </p>
+      </div>
+
+      <div class="menu-grid">
+        <!-- Opsi 1: Musik -->
+        <button type="button" class="menu-card" id="card-music" data-target="music">
+          <span class="done-badge">✓ Dibuka</span>
+          <div class="menu-icon-wrap icon-music">
+            <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
+              <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" />
+            </svg>
+          </div>
+          <div>
+            <h3>Musik</h3>
+            <p>Musik kesukaan dirimu khusus untuk merayakan harimu</p>
+          </div>
+        </button>
+
+        <!-- Opsi 2: Flowers -->
+        <button type="button" class="menu-card" id="card-flowers" data-target="flowers">
+          <span class="done-badge">✓ Dibuka</span>
+          <div class="menu-icon-wrap icon-flowers">
+            <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 7.5a4.5 4.5 0 1 1 4.5 4.5M12 7.5A4.5 4.5 0 1 0 7.5 12M12 7.5V9m-4.5 3a4.5 4.5 0 1 0 4.5 4.5M7.5 12H9m7.5 0a4.5 4.5 0 1 1-4.5 4.5m4.5-4.5H15m-3 4.5V15" />
+              <circle cx="12" cy="12" r="2" />
+              <path d="M12 16.5V22" />
+              <path d="M12 19c-2 0-3.5-1-4-2.5" />
+            </svg>
+          </div>
+          <div>
+            <h3>Flowers</h3>
+            <p>Buket bunga bermekaran beserta pesan hangat</p>
+          </div>
+        </button>
+
+        <!-- Opsi 3: Kue Ulang Tahun -->
+        <button type="button" class="menu-card" id="card-cake" data-target="cake">
+          <span class="done-badge">✓ Selesai</span>
+          <div class="menu-icon-wrap icon-cake">
+            <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8" />
+              <path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1" />
+              <path d="M2 21h20" />
+              <path d="M7 8v3" />
+              <path d="M12 8v3" />
+              <path d="M17 8v3" />
+              <path d="M7 4h.01" />
+              <path d="M12 4h.01" />
+              <path d="M17 4h.01" />
+            </svg>
+          </div>
+          <div>
+            <h3>Kue Ulang Tahun</h3>
+            <p>Tiup lilin dan baca doa terbaik di bawahnya</p>
+          </div>
+        </button>
+
+        <!-- Opsi 4: Kotak Pos (Muncul setelah 3 opsi dibuka & toggle lilin dipencet) -->
+        <button type="button" class="menu-card postbox-unlock-card hidden" id="card-postbox" data-target="postbox">
+          <div class="menu-icon-wrap icon-postbox">
+            <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="5" width="18" height="14" rx="2" />
+              <polyline points="3 7 12 13 21 7" />
+            </svg>
+          </div>
+          <div>
+            <h3>Kirim Pesan Balasan 📮</h3>
+            <p>Semua kejutan terbuka! Sekarang giliranmu menulis pesan</p>
+          </div>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tombol Melayang Otomatis Saat Ketiga Kejutan + Toggle Selesai -->
+  <button type="button" id="floating-postbox-btn" class="floating-postbox-btn hidden">
+    📮 Tulis Pesan Balasan
+  </button>
+
+
+  <!-- =========================================================
+       TAHAP 3A: HALAMAN MUSIK
+       ========================================================= -->
+  <section id="view-music" class="feature-view hidden" aria-label="Halaman Musik">
+    <button type="button" class="btn-back" data-back="menu">← Kembali ke Menu</button>
+
+    <div class="music-player-card">
+      <div class="vinyl-stage">
+        <div id="vinyl-disc" class="vinyl-disc">
+          <div class="vinyl-grooves"></div>
+          <div class="vinyl-label">
+            <span class="vinyl-heart">♥</span>
+            <small>HBD</small>
+          </div>
+          <div class="vinyl-spindle"></div>
+        </div>
+      </div>
+
+      <div id="visualizer" class="visualizer" aria-hidden="true">
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+      </div>
+
+      <div class="song-info">
+        <h2 class="song-title">Firasat</h2>
+        <p class="song-artist">Marcell • Special Edition</p>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-bar">
+          <div id="music-progress" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="player-controls">
+        <button type="button" id="btn-play-pause" class="btn-play-pause" aria-label="Putar atau Jeda Musik">
+          <svg id="icon-play" viewBox="0 0 24 24" width="28" height="28" fill="currentColor">
+            <polygon points="6 4 20 12 6 20 6 4"></polygon>
+          </svg>
+          <svg id="icon-pause" class="hidden" viewBox="0 0 24 24" width="28" height="28" fill="currentColor">
+            <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+            <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+          </svg>
+        </button>
+      </div>
+
+      <div id="lyrics-box" class="lyrics-box">
+        <p class="lyrics-line active" data-time="0">♪ (Intro) ♪</p>
+        <p class="lyrics-line" data-time="16">Kemarin</p>
+        <p class="lyrics-line" data-time="21">Kulihat awan membentuk wajahmu</p>
+        <p class="lyrics-line" data-time="28">Desau angin meniupkan namamu</p>
+        <p class="lyrics-line" data-time="35">Tubuhku terpaku</p>
+        <p class="lyrics-line" data-time="42">Semalam</p>
+        <p class="lyrics-line" data-time="47">Bulan sabit melengkungkan senyummu</p>
+        <p class="lyrics-line" data-time="54">Tabur bintang serupa kilau auramu</p>
+        <p class="lyrics-line" data-time="61">Aku pun sadari, ku segera berlari</p>
+        <p class="lyrics-line" data-time="68">Cepat pulang</p>
+        <p class="lyrics-line" data-time="74">Cepat kembali, jangan pergi lagi</p>
+        <p class="lyrics-line" data-time="81">Firasatku ingin kau 'tuk cepat pulang</p>
+        <p class="lyrics-line" data-time="87">Cepat kembali, jangan pergi lagi</p>
+        <p class="lyrics-line" data-time="94">Akhirnya</p>
+        <p class="lyrics-line" data-time="99">Ku berada di tempat kita berjumpa</p>
+        <p class="lyrics-line" data-time="106">Di ruang yang sarat akan kenangan</p>
+        <p class="lyrics-line" data-time="113">Kuharap kau ada</p>
+        <p class="lyrics-line" data-time="120">Dan lihatlah, sayang</p>
+        <p class="lyrics-line" data-time="125">Hujan turun membasahi</p>
+        <p class="lyrics-line" data-time="132">Seolah turun air mata</p>
+        <p class="lyrics-line" data-time="139">Aku pun sadari, ku segera berlari</p>
+        <p class="lyrics-line" data-time="146">Cepat pulang</p>
+        <p class="lyrics-line" data-time="152">Cepat kembali, jangan pergi lagi</p>
+        <p class="lyrics-line" data-time="159">Firasatku ingin kau 'tuk cepat pulang</p>
+        <p class="lyrics-line" data-time="165">Cepat kembali, jangan pergi lagi</p>
+        <p class="lyrics-line" data-time="173">♪ (Musik) ♪</p>
+        <p class="lyrics-line" data-time="196">Cepat pulang</p>
+        <p class="lyrics-line" data-time="202">Cepat kembali, jangan pergi lagi</p>
+        <p class="lyrics-line" data-time="209">Firasatku ingin kau 'tuk cepat pulang</p>
+        <p class="lyrics-line" data-time="215">Cepat kembali, jangan pergi lagi</p>
+        <p class="lyrics-line" data-time="222">Cepat pulang...</p>
+        <p class="lyrics-line" data-time="228">Cepat kembali, jangan pergi lagi 💖</p>
+      </div>
+
+      <audio id="custom-audio" src="Firasat - Marcell Lirik Lagu.mp3" preload="auto" loop></audio>
+    </div>
+  </section>
+
+
+  <!-- =========================================================
+       TAHAP 3B: HALAMAN FLOWERS
+       ========================================================= -->
+  <section id="view-flowers" class="feature-view hidden" aria-label="Halaman Bunga">
+    <button type="button" class="btn-back" data-back="menu">← Kembali ke Menu</button>
+
+    <div id="petals-container" class="petals-container" aria-hidden="true"></div>
+
+    <div class="flowers-content">
+      <div id="bouquet-stage" class="bouquet-stage">
+        <svg class="bouquet-svg" viewBox="0 0 360 360" width="320" height="320" aria-label="Buket bunga tulip dan mawar">
+          <defs>
+            <linearGradient id="wrapFront" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FFF0F5" />
+              <stop offset="100%" stop-color="#F8C8DC" />
+            </linearGradient>
+            <linearGradient id="wrapBack" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#F4ACB7" />
+              <stop offset="100%" stop-color="#E5989B" />
+            </linearGradient>
+            <linearGradient id="roseGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FF8FA3" />
+              <stop offset="100%" stop-color="#C9184A" />
+            </linearGradient>
+            <linearGradient id="tulipGrad1" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#FFB3C6" />
+              <stop offset="100%" stop-color="#FB6F92" />
+            </linearGradient>
+          </defs>
+
+          <polygon points="85,165 180,85 275,165 215,310 145,310" fill="url(#wrapBack)" />
+
+          <g class="bouquet-leaves">
+            <path d="M145 195 C100 175, 80 135, 102 110 C125 132, 138 162, 145 195 Z" fill="#52B788" />
+            <path d="M215 195 C260 175, 280 135, 258 110 C235 132, 222 162, 215 195 Z" fill="#40916C" />
+            <path d="M180 185 C155 140, 158 100, 180 78 C202 100, 205 140, 180 185 Z" fill="#74C69D" />
+          </g>
+
+          <g stroke="#2D6A4F" stroke-width="4" stroke-linecap="round">
+            <line x1="130" y1="135" x2="172" y2="255" />
+            <line x1="230" y1="135" x2="188" y2="255" />
+            <line x1="180" y1="105" x2="180" y2="255" />
+            <line x1="152" y1="162" x2="176" y2="255" />
+            <line x1="208" y1="162" x2="184" y2="255" />
+          </g>
+
+          <g class="flower-bloom bloom-1" style="transform-origin: 130px 135px;">
+            <path d="M130 92 C114 102, 108 120, 114 134 C120 141, 140 141, 146 134 C152 120, 146 102, 130 92 Z" fill="url(#tulipGrad1)" />
+            <path d="M111 104 C104 118, 109 135, 125 137 C120 125, 118 112, 111 104 Z" fill="#FF8FA3" />
+            <path d="M149 104 C156 118, 151 135, 135 137 C140 125, 142 112, 149 104 Z" fill="#FF8FA3" />
+          </g>
+
+          <g class="flower-bloom bloom-2" style="transform-origin: 230px 135px;">
+            <path d="M230 92 C214 102, 208 120, 214 134 C220 141, 240 141, 246 134 C252 120, 246 102, 230 92 Z" fill="url(#tulipGrad1)" />
+            <path d="M211 104 C204 118, 209 135, 225 137 C220 125, 218 112, 211 104 Z" fill="#FF8FA3" />
+            <path d="M249 104 C256 118, 251 135, 235 137 C240 125, 242 112, 249 104 Z" fill="#FF8FA3" />
+          </g>
+
+          <g class="flower-bloom bloom-3" style="transform-origin: 180px 105px;">
+            <circle cx="180" cy="105" r="26" fill="url(#roseGrad1)" />
+            <path d="M162 105 A18 18 0 0 1 198 105 A14 14 0 0 1 168 109 A10 10 0 0 1 190 103 A6 6 0 0 1 176 106" fill="none" stroke="#FFE5EC" stroke-width="2.5" stroke-linecap="round" />
+          </g>
+
+          <g class="flower-bloom bloom-4" style="transform-origin: 152px 158px;">
+            <circle cx="152" cy="158" r="23" fill="#FF4D6D" />
+            <path d="M137 158 A15 15 0 0 1 167 158 A11 11 0 0 1 142 161 A7 7 0 0 1 160 156" fill="none" stroke="#FFF0F3" stroke-width="2.2" stroke-linecap="round" />
+          </g>
+
+          <g class="flower-bloom bloom-5" style="transform-origin: 208px 158px;">
+            <circle cx="208" cy="158" r="23" fill="#FF4D6D" />
+            <path d="M193 158 A15 15 0 0 1 223 158 A11 11 0 0 1 198 161 A7 7 0 0 1 216 156" fill="none" stroke="#FFF0F3" stroke-width="2.2" stroke-linecap="round" />
+          </g>
+
+          <polygon points="92,175 180,215 268,175 218,325 142,325" fill="url(#wrapFront)" stroke="#F4ACB7" stroke-width="1.5" />
+          <polygon points="92,175 180,215 142,325" fill="#FFE5EC" opacity="0.65" />
+
+          <path d="M180 248 C155 232, 138 250, 158 262 C168 267, 176 256, 180 248 Z" fill="#FF4D6D" />
+          <path d="M180 248 C205 232, 222 250, 202 262 C192 267, 184 256, 180 248 Z" fill="#FF4D6D" />
+          <path d="M176 252 L162 292 M184 252 L198 292" stroke="#C9184A" stroke-width="4" stroke-linecap="round" />
+          <circle cx="180" cy="249" r="6" fill="#C9184A" />
+        </svg>
+      </div>
+
+      <div class="flower-message-card">
+        <h2>Bunga yang Tak Pernah Layu 🌷</h2>
+        <p>
+          Seperti bunga-bunga ini yang mekar perlahan, kehadiranmu selalu membawa warna dan kehangatan di setiap hari. 
+          Semoga tahun barumu dipenuhi kebahagiaan yang terus bertumbuh indah!
+        </p>
+      </div>
+
+      <audio id="flowers-audio" src="flowers.mp3" preload="auto" loop></audio>
+    </div>
+  </section>
+
+
+  <!-- =========================================================
+       TAHAP 3C: HALAMAN KUE ULANG TAHUN
+       ========================================================= -->
+  <section id="view-cake" class="feature-view hidden" aria-label="Halaman Kue Ulang Tahun">
+    <button type="button" class="btn-back" data-back="menu">← Kembali ke Menu</button>
+
+    <div id="confetti-container" class="confetti-container" aria-hidden="true"></div>
+
+    <div class="cake-hero-section">
+      <div id="celebration-banner" class="celebration-banner" aria-live="polite">
+        <h2>Selamat Ulang Tahun! 🎉</h2>
+        <p>Semoga semua harapanmu terkabul!</p>
+      </div>
+
+      <div id="cake-assembly" class="cake-assembly">
+        <div class="candles-row">
+          <div class="candle">
+            <div class="flame" aria-hidden="true"></div>
+            <div class="smoke" aria-hidden="true"></div>
+            <div class="wick"></div>
+            <div class="candle-body"></div>
+          </div>
+          <div class="candle">
+            <div class="flame" aria-hidden="true"></div>
+            <div class="smoke" aria-hidden="true"></div>
+            <div class="wick"></div>
+            <div class="candle-body"></div>
+          </div>
+          <div class="candle">
+            <div class="flame" aria-hidden="true"></div>
+            <div class="smoke" aria-hidden="true"></div>
+            <div class="wick"></div>
+            <div class="candle-body"></div>
+          </div>
+        </div>
+
+        <div class="cake-block block-4">
+          <div class="icing-drip"></div>
+          <div class="cake-sprinkles"></div>
+        </div>
+
+        <div class="cake-block block-3">
+          <div class="icing-drip"></div>
+          <div class="cake-sprinkles"></div>
+        </div>
+
+        <div class="cake-block block-2">
+          <div class="icing-drip"></div>
+          <div class="cake-sprinkles"></div>
+        </div>
+
+        <div class="cake-block block-1">
+          <div class="icing-drip"></div>
+          <div class="cake-sprinkles"></div>
+        </div>
+
+        <div class="cake-plate"></div>
+      </div>
+
+      <div class="candle-control-box">
+        <label class="toggle-switch" for="candle-toggle">
+          <input type="checkbox" id="candle-toggle" checked />
+          <span class="toggle-slider"></span>
+        </label>
+        <span id="toggle-label-text" class="toggle-label-text">Tiup Lilin</span>
+      </div>
+
+      <div class="scroll-indicator">
+        <span>Scroll ke bawah ↓</span>
+      </div>
+    </div>
+
+    <div class="cake-scroll-section">
+      <article id="birthday-wish-card" class="birthday-wish-card reveal-on-scroll">
+        <div class="wish-card-ribbon">💌</div>
+        <h2>Doa & Harapan Terbaik Untukmu</h2>
+        <p>
+          Selamat bertambah usia! Terima kasih sudah menjadi pribadi yang luar biasa, hangat, dan selalu membawa energi positif bagi orang-orang di sekitarmu.
+        </p>
+        <p>
+          Di usia yang baru ini, semoga kesehatan selalu menyertaimu, langkahmu dimudahkan dalam meraih setiap impian, dan hatimu senantiasa dipenuhi rasa syukur serta kebahagiaan yang melimpah.
+        </p>
+        <div class="wish-signature">
+          <span>Dengan penuh doa yang paling serius,</span>
+          <strong>Untukmu, Hari Ini & Selamanya 💕</strong>
+        </div>
+      </article>
+    </div>
+
+    <audio id="cake-audio" src="hbd.mp3" preload="auto" loop></audio>
+  </section>
+
+
+  <!-- =========================================================
+       TAHAP 3D: HALAMAN KOTAK POS (ANIMASI PESAN MASUK KOTAK SURAT)
+       ========================================================= -->
+  <section id="view-postbox" class="feature-view hidden" aria-label="Halaman Kotak Pos Pesan">
+    <button type="button" class="btn-back" data-back="menu">← Kembali ke Menu</button>
+
+    <div class="postbox-layout">
+      <!-- Visual Kotak Pos Merah Klasik + Animasi Amplop Masuk -->
+      <div class="postbox-stage" id="postbox-stage">
+        <div class="mail-slot-clip">
+          <div id="flying-envelope" class="flying-envelope" aria-hidden="true">
+            <div class="env-flap"></div>
+            <div class="env-heart">♥</div>
+          </div>
+        </div>
+
+        <svg class="postbox-svg" viewBox="0 0 240 350" width="220" height="320" aria-label="Kotak Pos Merah">
+          <defs>
+            <linearGradient id="boxBodyGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#F22929" />
+              <stop offset="50%" stop-color="#E01B1B" />
+              <stop offset="100%" stop-color="#BD1111" />
+            </linearGradient>
+            <linearGradient id="pillarGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#C81414" />
+              <stop offset="40%" stop-color="#F53636" />
+              <stop offset="100%" stop-color="#9E0B0B" />
+            </linearGradient>
+            <linearGradient id="domeGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#FF3B3B" />
+              <stop offset="100%" stop-color="#C91414" />
+            </linearGradient>
+          </defs>
+
+          <path d="M 35 60 Q 120 14 205 60 Z" fill="url(#domeGrad)" />
+          <rect x="35" y="60" width="170" height="165" rx="3" fill="url(#boxBodyGrad)" />
+          <rect x="44" y="68" width="152" height="149" rx="2" fill="none" stroke="#A60F0F" stroke-width="3" />
+
+          <rect x="55" y="82" width="58" height="17" fill="#3B3B3B" stroke="#E2E8F0" stroke-width="2.5" />
+          <rect x="127" y="82" width="58" height="17" fill="#3B3B3B" stroke="#E2E8F0" stroke-width="2.5" />
+
+          <text x="120" y="132" text-anchor="middle" fill="#F6D0A6" font-family="Arial, sans-serif" font-size="21" font-weight="bold" letter-spacing="2.5">POST</text>
+
+          <rect x="66" y="146" width="108" height="54" fill="none" stroke="#9E0B0B" stroke-width="3" />
+          <rect x="69" y="149" width="102" height="48" fill="none" stroke="#FF5252" stroke-width="1" opacity="0.5" />
+
+          <rect x="96" y="225" width="48" height="72" fill="url(#pillarGrad)" />
+
+          <polygon points="56,297 184,297 198,332 42,332" fill="#E61E1E" />
+          <rect x="42" y="332" width="156" height="13" fill="#B81010" />
+        </svg>
+
+        <div id="postbox-hearts" class="postbox-hearts" aria-hidden="true"></div>
+      </div>
+
+      <!-- Kartu Form Tulis Pesan dari Pihak Kedua -->
+      <div class="reply-card">
+        <span class="menu-badge">Giliranmu 💌</span>
+        <h2>Kirim Pesan & Harapanmu</h2>
+        <p class="reply-desc">
+          Sekarang giliranmu menulis pesan balasan, doa, atau harapan di hari ulang tahunmu untuk dimasukkan ke kotak pos!
+        </p>
+
+        <form id="reply-form" class="reply-form">
+          <input
+            type="text"
+            id="sender-name"
+            class="reply-input"
+            placeholder="Namamu (opsional)"
+            maxlength="40"
+          />
+          <textarea
+            id="reply-message"
+            class="reply-textarea"
+            rows="4"
+            placeholder="Tulis pesan atau harapanmu di sini..."
+            required
+          ></textarea>
+
+          <button type="submit" id="btn-send-mail" class="btn-send-mail">
+            Masukkan ke Kotak Pos 📮
+          </button>
+        </form>
+
+        <!-- Status setelah pesan masuk ke kotak pos -->
+        <div id="mail-sent-status" class="mail-sent-status hidden">
+          <p class="sent-title">✨ Pesanmu sudah masuk ke dalam Kotak Pos! ✨</p>
+          <p class="sent-preview" id="sent-preview-text"></p>
+          <a id="btn-wa-forward" href="https://wa.me/6285161200950" target="_blank" rel="noopener" class="btn-wa-forward">
+            Kirim Langsung ke WhatsApp 📲
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script src="halaman.js"></script>
+</body>
+</html>
