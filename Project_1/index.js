@@ -1,6 +1,6 @@
 /**
  * ==========================================================================
- * WEBSITE UCAPAN ULANG TAHUN INTERAKTIF (SPA + 3D CANVAS + KOTAK POS)
+ * WEBSITE UCAPAN ULANG TAHUN INTERAKTIF (index.js)
  * ==========================================================================
  */
 
@@ -525,7 +525,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
   /* ========================================================================
-     7. OPSI D: HALAMAN KATA-KATA 3D NEON (SELF-HEALING CANVAS UNTUK TAB/HP)
+     7. OPSI D: HALAMAN KATA-KATA 3D NEON (CANVAS LAYAR PENUH SEMUA PERANGKAT)
      ======================================================================== */
   const CUSTOM_3D_MESSAGES = [
     'Happy 18th birthday, Nailull! 🎉',
@@ -545,23 +545,40 @@ document.addEventListener('DOMContentLoaded', () => {
   const viewWordsEl = document.getElementById('view-words');
   let wordsCanvas = document.getElementById('words-3d-canvas');
 
-  // Otomatis buat <canvas> jika di HTML masih memakai struktur <div> lama
-  if (!wordsCanvas && viewWordsEl) {
+  if (viewWordsEl) {
     const oldViewport = document.getElementById('words-3d-viewport');
     if (oldViewport) oldViewport.remove();
 
-    wordsCanvas = document.createElement('canvas');
-    wordsCanvas.id = 'words-3d-canvas';
-    wordsCanvas.style.cssText =
-      'position:fixed;inset:0;width:100%;height:100%;display:block;z-index:1;touch-action:none;';
-    viewWordsEl.insertBefore(wordsCanvas, viewWordsEl.firstChild);
-  }
+    if (!wordsCanvas) {
+      wordsCanvas = document.createElement('canvas');
+      wordsCanvas.id = 'words-3d-canvas';
+      viewWordsEl.insertBefore(wordsCanvas, viewWordsEl.firstChild);
+    }
 
-  if (viewWordsEl) {
+    viewWordsEl.style.position = 'fixed';
+    viewWordsEl.style.top = '0';
+    viewWordsEl.style.left = '0';
+    viewWordsEl.style.width = '100vw';
+    viewWordsEl.style.height = '100vh';
+    viewWordsEl.style.zIndex = '900';
+    viewWordsEl.style.overflow = 'hidden';
     viewWordsEl.style.background =
       'radial-gradient(circle at center, #180611 0%, #070105 65%, #000000 100%)';
-    viewWordsEl.style.position = 'fixed';
-    viewWordsEl.style.inset = '0';
+
+    wordsCanvas.style.position = 'fixed';
+    wordsCanvas.style.top = '0';
+    wordsCanvas.style.left = '0';
+    wordsCanvas.style.width = '100vw';
+    wordsCanvas.style.height = '100vh';
+    wordsCanvas.style.display = 'block';
+    wordsCanvas.style.zIndex = '901';
+    wordsCanvas.style.touchAction = 'none';
+
+    const backBtnWords = viewWordsEl.querySelector('.btn-back');
+    if (backBtnWords) backBtnWords.style.zIndex = '999';
+
+    const hintPill = viewWordsEl.querySelector('.drag-hint-pill');
+    if (hintPill) hintPill.style.zIndex = '999';
   }
 
   const wordsCtx = wordsCanvas ? wordsCanvas.getContext('2d') : null;
@@ -591,23 +608,10 @@ document.addEventListener('DOMContentLoaded', () => {
     wordsAudio.currentTime = 0;
   }
 
-  function getScreenSize() {
-    const w =
-      (wordsCanvas && wordsCanvas.clientWidth) ||
-      window.innerWidth ||
-      document.documentElement.clientWidth ||
-      360;
-    const h =
-      (wordsCanvas && wordsCanvas.clientHeight) ||
-      window.innerHeight ||
-      document.documentElement.clientHeight ||
-      640;
-    return { w, h };
-  }
-
   function resizeWordsCanvas() {
     if (!wordsCanvas || !wordsCtx) return;
-    const { w, h } = getScreenSize();
+    const w = window.innerWidth || document.documentElement.clientWidth || 360;
+    const h = window.innerHeight || document.documentElement.clientHeight || 640;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
     canvasLogicalW = w;
@@ -653,10 +657,11 @@ document.addEventListener('DOMContentLoaded', () => {
     currentRotX = -0.08;
     currentRotY = -0.15;
 
-    const { w, h } = getScreenSize();
+    const w = canvasLogicalW || window.innerWidth || 360;
+    const h = canvasLogicalH || window.innerHeight || 640;
     const isPortraitOrMobile = w <= 950;
 
-    const spreadX = isPortraitOrMobile ? w * 0.75 : w * 0.65;
+    const spreadX = isPortraitOrMobile ? w * 0.72 : w * 0.65;
     const spreadY = h * 0.85;
     const spreadZ = isPortraitOrMobile ? 340 : 480;
 
@@ -687,12 +692,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function renderWords3D() {
-      const currentSize = getScreenSize();
-      if (
-        currentSize.w !== canvasLogicalW ||
-        currentSize.h !== canvasLogicalH ||
-        wordsCanvas.width === 0
-      ) {
+      const liveW = window.innerWidth || document.documentElement.clientWidth || 360;
+      const liveH = window.innerHeight || document.documentElement.clientHeight || 640;
+
+      if (liveW !== canvasLogicalW || liveH !== canvasLogicalH || wordsCanvas.width === 0) {
         resizeWordsCanvas();
       }
 
@@ -702,6 +705,10 @@ document.addEventListener('DOMContentLoaded', () => {
       const centerY = height / 2;
       const fov = isPortraitOrMobile ? 420 : 540;
       const cameraZ = isPortraitOrMobile ? 520 : 650;
+
+      if (!isDragging3D) {
+        targetRotY += 0.0022;
+      }
 
       currentRotX += (targetRotX - currentRotX) * 0.1;
       currentRotY += (targetRotY - currentRotY) * 0.1;
@@ -793,7 +800,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // Kontrol Putar 3D via Sentuhan Jari (Tab/HP) & Mouse (Laptop)
   if (wordsCanvas) {
     function startDrag3D(x, y) {
       isDragging3D = true;
