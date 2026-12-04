@@ -500,9 +500,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-
- /* ========================================================================
-     7. OPSI D: HALAMAN KATA-KATA 3D NEON (RESPONSIF HP, TABLET & LAPTOP)
+/* ========================================================================
+     7. OPSI D: HALAMAN KATA-KATA 3D NEON (CANVAS 3D UNTUK TAB, HP & LAPTOP)
      ======================================================================== */
   const CUSTOM_3D_MESSAGES = [
     'Happy 18th birthday, Nailull! 🎉',
@@ -519,16 +518,16 @@ document.addEventListener('DOMContentLoaded', () => {
     'dan semoga semua hal indah selalu menghampiri diri kamu'
   ];
 
-  const wordsViewport = document.getElementById('words-3d-viewport');
-  const wordsWorld = document.getElementById('words-3d-world');
+  const wordsCanvas = document.getElementById('words-3d-canvas');
+  const wordsCtx = wordsCanvas ? wordsCanvas.getContext('2d') : null;
   const wordsAudio = document.getElementById('words-audio');
 
   let wordsAnimFrame = null;
   let wordParticles = [];
-  let targetRotX = -6;
-  let targetRotY = -12;
-  let currentRotX = -6;
-  let currentRotY = -12;
+  let targetRotX = -0.1;
+  let targetRotY = -0.18;
+  let currentRotX = -0.1;
+  let currentRotY = -0.18;
   let isDragging3D = false;
   let lastPointerX = 0;
   let lastPointerY = 0;
@@ -547,93 +546,179 @@ document.addEventListener('DOMContentLoaded', () => {
     wordsAudio.currentTime = 0;
   }
 
+  function resizeWordsCanvas() {
+    if (!wordsCanvas) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    wordsCanvas.width = window.innerWidth * dpr;
+    wordsCanvas.height = window.innerHeight * dpr;
+    if (wordsCtx) {
+      wordsCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+  }
+
+  function drawGlossyHeart(ctx, x, y, size) {
+    ctx.save();
+    ctx.translate(x, y);
+    const s = size / 30;
+    ctx.scale(s, s);
+
+    ctx.beginPath();
+    ctx.moveTo(0, 8);
+    ctx.bezierCurveTo(0, -4, -18, -12, -18, 2);
+    ctx.bezierCurveTo(-18, 14, 0, 22, 0, 28);
+    ctx.bezierCurveTo(0, 22, 18, 14, 18, 2);
+    ctx.bezierCurveTo(18, -12, 0, -4, 0, 8);
+    ctx.closePath();
+
+    const grad = ctx.createRadialGradient(-5, 2, 2, 0, 10, 24);
+    grad.addColorStop(0, '#FF758F');
+    grad.addColorStop(0.55, '#FF1E38');
+    grad.addColorStop(1, '#9E001C');
+
+    ctx.fillStyle = grad;
+    ctx.shadowColor = 'rgba(255, 30, 56, 0.85)';
+    ctx.shadowBlur = 12;
+    ctx.fill();
+    ctx.restore();
+  }
+
   function initWords3DScene() {
-    if (!wordsWorld) return;
+    if (!wordsCanvas || !wordsCtx) return;
     stopWords3DScene();
     startWordsSong();
+    resizeWordsCanvas();
 
-    wordsWorld.innerHTML = '';
     wordParticles = [];
+    targetRotX = -0.08;
+    targetRotY = -0.15;
+    currentRotX = -0.08;
+    currentRotY = -0.15;
 
-    targetRotX = -6;
-    targetRotY = -12;
-    currentRotX = -6;
-    currentRotY = -12;
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const isPortraitOrMobile = w <= 900;
 
-    const isMobile = window.innerWidth <= 768;
-    const spreadX = isMobile ? window.innerWidth * 0.58 : Math.max(window.innerWidth * 0.72, 420);
-    const spreadY = Math.max(window.innerHeight * 0.85, 520);
-    const zMin = isMobile ? -320 : -480;
-    const zRange = isMobile ? 520 : 760;
+    const spreadX = isPortraitOrMobile ? w * 0.72 : w * 0.65;
+    const spreadY = h * 0.85;
+    const spreadZ = isPortraitOrMobile ? 360 : 480;
 
-    const wordCount = isMobile ? 32 : 48;
-    const heartCount = isMobile ? 14 : 22;
+    const totalTexts = isPortraitOrMobile ? 36 : 48;
+    const totalHearts = isPortraitOrMobile ? 16 : 22;
 
-    // 1. Buat teks neon melayang di ruang 3D
-    for (let i = 0; i < wordCount; i++) {
-      const el = document.createElement('div');
-      el.className = 'falling-3d-word';
-      el.textContent = CUSTOM_3D_MESSAGES[i % CUSTOM_3D_MESSAGES.length];
-
-      const z = zMin + Math.random() * zRange;
-      const depthRatio = (z - zMin) / zRange;
-      const x = (Math.random() - 0.5) * spreadX * 2;
-      const y = (Math.random() - 0.5) * spreadY * 2.2;
-      const speed = 0.65 + depthRatio * 1.4;
-      const fontSize = Math.round((isMobile ? 11 : 14) + depthRatio * (isMobile ? 13 : 18));
-
-      el.style.fontSize = `${fontSize}px`;
-      el.style.opacity = `${0.48 + depthRatio * 0.52}`;
-      wordsWorld.appendChild(el);
-
-      wordParticles.push({ el, x, y, z, speed, spreadY, isHeart: false });
+    // 1. Buat partikel kalimat neon 3D
+    for (let i = 0; i < totalTexts; i++) {
+      wordParticles.push({
+        isHeart: false,
+        text: CUSTOM_3D_MESSAGES[i % CUSTOM_3D_MESSAGES.length],
+        x: (Math.random() - 0.5) * spreadX * 2,
+        y: (Math.random() - 0.5) * spreadY * 2.2,
+        z: (Math.random() - 0.5) * spreadZ * 2,
+        baseSize: isPortraitOrMobile ? 16 : 21,
+        speed: 0.7 + Math.random() * 1.1
+      });
     }
 
-    // 2. Buat hati merah 3D
-    for (let i = 0; i < heartCount; i++) {
-      const el = document.createElement('div');
-      el.className = 'falling-3d-heart';
-      el.textContent = '❤️';
-
-      const z = zMin + Math.random() * zRange;
-      const depthRatio = (z - zMin) / zRange;
-      const x = (Math.random() - 0.5) * spreadX * 2;
-      const y = (Math.random() - 0.5) * spreadY * 2.2;
-      const speed = 0.75 + depthRatio * 1.45;
-      const size = Math.round((isMobile ? 14 : 16) + depthRatio * (isMobile ? 18 : 26));
-
-      el.style.fontSize = `${size}px`;
-      wordsWorld.appendChild(el);
-
-      wordParticles.push({ el, x, y, z, speed, spreadY, isHeart: true });
+    // 2. Buat partikel hati merah 3D
+    for (let i = 0; i < totalHearts; i++) {
+      wordParticles.push({
+        isHeart: true,
+        x: (Math.random() - 0.5) * spreadX * 2,
+        y: (Math.random() - 0.5) * spreadY * 2.2,
+        z: (Math.random() - 0.5) * spreadZ * 2,
+        baseSize: isPortraitOrMobile ? 22 : 28,
+        speed: 0.8 + Math.random() * 1.2
+      });
     }
 
-    function animateWords3D() {
+    function renderWords3D() {
+      const width = window.innerWidth;
+      const height = window.innerHeight;
+      const centerX = width / 2;
+      const centerY = height / 2;
+      const fov = isPortraitOrMobile ? 430 : 540;
+      const cameraZ = isPortraitOrMobile ? 540 : 650;
+
+      // Haluskan rotasi 3D
       currentRotX += (targetRotX - currentRotX) * 0.1;
       currentRotY += (targetRotY - currentRotY) * 0.1;
 
-      const worldTransform = `rotateX(${currentRotX}deg) rotateY(${currentRotY}deg)`;
-      wordsWorld.style.webkitTransform = worldTransform;
-      wordsWorld.style.transform = worldTransform;
+      const cosY = Math.cos(currentRotY);
+      const sinY = Math.sin(currentRotY);
+      const cosX = Math.cos(currentRotX);
+      const sinX = Math.sin(currentRotX);
+
+      wordsCtx.clearRect(0, 0, width, height);
+
+      const projectedList = [];
 
       for (let i = 0; i < wordParticles.length; i++) {
         const p = wordParticles[i];
         p.y += p.speed;
 
-        if (p.y > p.spreadY) {
-          p.y = -p.spreadY;
+        if (p.y > spreadY) {
+          p.y = -spreadY;
+          p.x = (Math.random() - 0.5) * spreadX * 2;
         }
 
-        const counterRotY = p.isHeart ? -currentRotY : -currentRotY * 0.35;
-        const itemTransform = `translate3d(${p.x}px, ${p.y}px, ${p.z}px) rotateY(${counterRotY}deg)`;
-        p.el.style.webkitTransform = itemTransform;
-        p.el.style.transform = itemTransform;
+        // Rotasi sumbu Y
+        const x1 = p.x * cosY - p.z * sinY;
+        const z1 = p.x * sinY + p.z * cosY;
+
+        // Rotasi sumbu X
+        const y2 = p.y * cosX - z1 * sinX;
+        const z2 = p.y * sinX + z1 * cosX;
+
+        const depth = cameraZ + z2;
+        if (depth <= 50) continue;
+
+        const scale = fov / depth;
+        const screenX = centerX + x1 * scale;
+        const screenY = centerY + y2 * scale;
+
+        projectedList.push({
+          p,
+          screenX,
+          screenY,
+          scale,
+          depth
+        });
       }
 
-      wordsAnimFrame = requestAnimationFrame(animateWords3D);
+      // Urutkan dari yang terjauh ke terdekat agar objek depan menutupi objek belakang
+      projectedList.sort((a, b) => b.depth - a.depth);
+
+      for (let i = 0; i < projectedList.length; i++) {
+        const item = projectedList[i];
+        const { p, screenX, screenY, scale } = item;
+        const alpha = Math.max(0.25, Math.min(1, scale * 0.95));
+
+        wordsCtx.globalAlpha = alpha;
+
+        if (p.isHeart) {
+          drawGlossyHeart(wordsCtx, screenX, screenY, p.baseSize * scale);
+        } else {
+          const fontSize = Math.max(9, Math.round(p.baseSize * scale));
+          wordsCtx.font = `600 ${fontSize}px "Segoe UI", system-ui, -apple-system, sans-serif`;
+          wordsCtx.textAlign = 'center';
+          wordsCtx.textBaseline = 'middle';
+
+          // Aura neon pink di tepi huruf
+          wordsCtx.lineJoin = 'round';
+          wordsCtx.lineWidth = Math.max(1.5, 3 * scale);
+          wordsCtx.strokeStyle = 'rgba(255, 30, 122, 0.72)';
+          wordsCtx.strokeText(p.text, screenX, screenY);
+
+          // Isi huruf putih terang
+          wordsCtx.fillStyle = '#FFFFFF';
+          wordsCtx.fillText(p.text, screenX, screenY);
+        }
+      }
+
+      wordsCtx.globalAlpha = 1;
+      wordsAnimFrame = requestAnimationFrame(renderWords3D);
     }
 
-    wordsAnimFrame = requestAnimationFrame(animateWords3D);
+    wordsAnimFrame = requestAnimationFrame(renderWords3D);
   }
 
   function stopWords3DScene() {
@@ -643,50 +728,56 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // Event Kontrol Putar 3D (Mouse Laptop + Sentuhan Jari HP/Tablet)
-  if (wordsViewport) {
-    function startDrag(clientX, clientY) {
+  window.addEventListener('resize', () => {
+    const viewWords = document.getElementById('view-words');
+    if (viewWords && !viewWords.classList.contains('hidden')) {
+      resizeWordsCanvas();
+    }
+  });
+
+  // Kontrol Putar 3D via Sentuhan Jari (Tab/HP) & Mouse (Laptop)
+  if (wordsCanvas) {
+    function startDrag3D(x, y) {
       isDragging3D = true;
-      lastPointerX = clientX;
-      lastPointerY = clientY;
+      lastPointerX = x;
+      lastPointerY = y;
     }
 
-    function moveDrag(clientX, clientY) {
+    function moveDrag3D(x, y) {
       if (!isDragging3D) return;
-      const deltaX = clientX - lastPointerX;
-      const deltaY = clientY - lastPointerY;
-      lastPointerX = clientX;
-      lastPointerY = clientY;
+      const dx = x - lastPointerX;
+      const dy = y - lastPointerY;
+      lastPointerX = x;
+      lastPointerY = y;
 
-      targetRotY += deltaX * 0.42;
-      targetRotX = Math.max(-65, Math.min(65, targetRotX - deltaY * 0.32));
+      targetRotY += dx * 0.0075;
+      targetRotX = Math.max(-1.1, Math.min(1.1, targetRotX - dy * 0.006));
     }
 
-    function endDrag() {
+    function endDrag3D() {
       isDragging3D = false;
     }
 
-    // Dukungan Mouse
-    wordsViewport.addEventListener('mousedown', (e) => startDrag(e.clientX, e.clientY));
-    window.addEventListener('mousemove', (e) => moveDrag(e.clientX, e.clientY));
-    window.addEventListener('mouseup', endDrag);
+    wordsCanvas.addEventListener('mousedown', (e) => startDrag3D(e.clientX, e.clientY));
+    window.addEventListener('mousemove', (e) => moveDrag3D(e.clientX, e.clientY));
+    window.addEventListener('mouseup', endDrag3D);
 
-    // Dukungan Sentuhan Layar HP & Tablet
-    wordsViewport.addEventListener('touchstart', (e) => {
+    wordsCanvas.addEventListener('touchstart', (e) => {
       if (e.touches.length > 0) {
-        startDrag(e.touches[0].clientX, e.touches[0].clientY);
+        startDrag3D(e.touches[0].clientX, e.touches[0].clientY);
       }
     }, { passive: true });
 
-    wordsViewport.addEventListener('touchmove', (e) => {
+    wordsCanvas.addEventListener('touchmove', (e) => {
       if (!isDragging3D || e.touches.length === 0) return;
-      e.preventDefault(); // Mencegah layar HP ikut ter-scroll saat memutar 3D
-      moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+      e.preventDefault();
+      moveDrag3D(e.touches[0].clientX, e.touches[0].clientY);
     }, { passive: false });
 
-    wordsViewport.addEventListener('touchend', endDrag);
-    wordsViewport.addEventListener('touchcancel', endDrag);
+    wordsCanvas.addEventListener('touchend', endDrag3D);
+    wordsCanvas.addEventListener('touchcancel', endDrag3D);
   }
+
 
   /* ========================================================================
      8. OPSI E: ANIMASI PESAN MASUK KE DALAM KOTAK POS (POSTBOX)
