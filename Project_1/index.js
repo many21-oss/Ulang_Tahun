@@ -1,10 +1,36 @@
 /**
  * ==========================================================================
- * WEBSITE UCAPAN ULANG TAHUN INTERAKTIF (SPA + 3D NEON WORDS + KOTAK POS)
+ * WEBSITE UCAPAN ULANG TAHUN INTERAKTIF (SPA + 3D CANVAS + KOTAK POS)
  * ==========================================================================
  */
 
 document.addEventListener('DOMContentLoaded', () => {
+  /* ========================================================================
+     HELPER: PEMUTAR AUDIO AMAN UNTUK SEMUA BROWSER (HP, TAB & LAPTOP)
+     ======================================================================== */
+  function safePlayAudio(audioEl, onSuccess, onError) {
+    if (!audioEl || typeof audioEl.play !== 'function') return;
+    try {
+      const playPromise = audioEl.play();
+      if (playPromise !== undefined && typeof playPromise.then === 'function') {
+        playPromise
+          .then(() => {
+            if (typeof onSuccess === 'function') onSuccess();
+          })
+          .catch((err) => {
+            console.warn('Audio tertahan autoplay browser:', err);
+            if (typeof onError === 'function') onError(err);
+          });
+      } else {
+        if (typeof onSuccess === 'function') onSuccess();
+      }
+    } catch (err) {
+      console.warn('Gagal memutar audio:', err);
+      if (typeof onError === 'function') onError(err);
+    }
+  }
+
+
   /* ========================================================================
      1. TAHAP 1: HALAMAN LOGIN (SECRET CODE / PIN SCREEN)
      ======================================================================== */
@@ -306,16 +332,17 @@ document.addEventListener('DOMContentLoaded', () => {
   function startBirthdaySong() {
     if (isPlaying) return;
 
-    customAudio.play()
-      .then(() => {
+    safePlayAudio(
+      customAudio,
+      () => {
         isPlaying = true;
         updatePlayerUI(true);
-      })
-      .catch((err) => {
-        console.warn('Gagal memutar Firasat - Marcell Lirik Lagu.mp3:', err);
+      },
+      () => {
         isPlaying = false;
         updatePlayerUI(false);
-      });
+      }
+    );
   }
 
   function stopBirthdaySong() {
@@ -351,9 +378,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function startFlowersSong() {
     if (!flowersAudio) return;
     flowersAudio.currentTime = 0;
-    flowersAudio.play().catch((err) => {
-      console.warn('Gagal memutar flowers.mp3:', err);
-    });
+    safePlayAudio(flowersAudio);
   }
 
   function stopFlowersSong() {
@@ -414,9 +439,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function startCakeSong() {
     if (!cakeAudio) return;
     cakeAudio.currentTime = 0;
-    cakeAudio.play().catch((err) => {
-      console.warn('Gagal memutar hbd.mp3:', err);
-    });
+    safePlayAudio(cakeAudio);
   }
 
   function stopCakeSong() {
@@ -500,8 +523,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+
   /* ========================================================================
-     7. OPSI D: HALAMAN KATA-KATA 3D NEON (CANVAS 3D UNTUK TAB, HP & LAPTOP)
+     7. OPSI D: HALAMAN KATA-KATA 3D NEON (SELF-HEALING CANVAS UNTUK TAB/HP)
      ======================================================================== */
   const CUSTOM_3D_MESSAGES = [
     'Happy 18th birthday, Nailull! 🎉',
@@ -518,26 +542,47 @@ document.addEventListener('DOMContentLoaded', () => {
     'dan semoga semua hal indah selalu menghampiri diri kamu'
   ];
 
-  const wordsCanvas = document.getElementById('words-3d-canvas');
+  const viewWordsEl = document.getElementById('view-words');
+  let wordsCanvas = document.getElementById('words-3d-canvas');
+
+  // Otomatis buat <canvas> jika di HTML masih memakai struktur <div> lama
+  if (!wordsCanvas && viewWordsEl) {
+    const oldViewport = document.getElementById('words-3d-viewport');
+    if (oldViewport) oldViewport.remove();
+
+    wordsCanvas = document.createElement('canvas');
+    wordsCanvas.id = 'words-3d-canvas';
+    wordsCanvas.style.cssText =
+      'position:fixed;inset:0;width:100%;height:100%;display:block;z-index:1;touch-action:none;';
+    viewWordsEl.insertBefore(wordsCanvas, viewWordsEl.firstChild);
+  }
+
+  if (viewWordsEl) {
+    viewWordsEl.style.background =
+      'radial-gradient(circle at center, #180611 0%, #070105 65%, #000000 100%)';
+    viewWordsEl.style.position = 'fixed';
+    viewWordsEl.style.inset = '0';
+  }
+
   const wordsCtx = wordsCanvas ? wordsCanvas.getContext('2d') : null;
   const wordsAudio = document.getElementById('words-audio');
 
   let wordsAnimFrame = null;
   let wordParticles = [];
-  let targetRotX = -0.1;
-  let targetRotY = -0.18;
-  let currentRotX = -0.1;
-  let currentRotY = -0.18;
+  let targetRotX = -0.08;
+  let targetRotY = -0.15;
+  let currentRotX = -0.08;
+  let currentRotY = -0.15;
   let isDragging3D = false;
   let lastPointerX = 0;
   let lastPointerY = 0;
+  let canvasLogicalW = 0;
+  let canvasLogicalH = 0;
 
   function startWordsSong() {
     if (!wordsAudio) return;
     wordsAudio.currentTime = 0;
-    wordsAudio.play().catch((err) => {
-      console.warn('Audio halaman 3D tidak diputar:', err);
-    });
+    safePlayAudio(wordsAudio);
   }
 
   function stopWordsSong() {
@@ -546,14 +591,30 @@ document.addEventListener('DOMContentLoaded', () => {
     wordsAudio.currentTime = 0;
   }
 
+  function getScreenSize() {
+    const w =
+      (wordsCanvas && wordsCanvas.clientWidth) ||
+      window.innerWidth ||
+      document.documentElement.clientWidth ||
+      360;
+    const h =
+      (wordsCanvas && wordsCanvas.clientHeight) ||
+      window.innerHeight ||
+      document.documentElement.clientHeight ||
+      640;
+    return { w, h };
+  }
+
   function resizeWordsCanvas() {
-    if (!wordsCanvas) return;
+    if (!wordsCanvas || !wordsCtx) return;
+    const { w, h } = getScreenSize();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    wordsCanvas.width = window.innerWidth * dpr;
-    wordsCanvas.height = window.innerHeight * dpr;
-    if (wordsCtx) {
-      wordsCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
+
+    canvasLogicalW = w;
+    canvasLogicalH = h;
+    wordsCanvas.width = Math.round(w * dpr);
+    wordsCanvas.height = Math.round(h * dpr);
+    wordsCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
   function drawGlossyHeart(ctx, x, y, size) {
@@ -576,8 +637,6 @@ document.addEventListener('DOMContentLoaded', () => {
     grad.addColorStop(1, '#9E001C');
 
     ctx.fillStyle = grad;
-    ctx.shadowColor = 'rgba(255, 30, 56, 0.85)';
-    ctx.shadowBlur = 12;
     ctx.fill();
     ctx.restore();
   }
@@ -594,18 +653,16 @@ document.addEventListener('DOMContentLoaded', () => {
     currentRotX = -0.08;
     currentRotY = -0.15;
 
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    const isPortraitOrMobile = w <= 900;
+    const { w, h } = getScreenSize();
+    const isPortraitOrMobile = w <= 950;
 
-    const spreadX = isPortraitOrMobile ? w * 0.72 : w * 0.65;
+    const spreadX = isPortraitOrMobile ? w * 0.75 : w * 0.65;
     const spreadY = h * 0.85;
-    const spreadZ = isPortraitOrMobile ? 360 : 480;
+    const spreadZ = isPortraitOrMobile ? 340 : 480;
 
-    const totalTexts = isPortraitOrMobile ? 36 : 48;
+    const totalTexts = isPortraitOrMobile ? 34 : 48;
     const totalHearts = isPortraitOrMobile ? 16 : 22;
 
-    // 1. Buat partikel kalimat neon 3D
     for (let i = 0; i < totalTexts; i++) {
       wordParticles.push({
         isHeart: false,
@@ -613,12 +670,11 @@ document.addEventListener('DOMContentLoaded', () => {
         x: (Math.random() - 0.5) * spreadX * 2,
         y: (Math.random() - 0.5) * spreadY * 2.2,
         z: (Math.random() - 0.5) * spreadZ * 2,
-        baseSize: isPortraitOrMobile ? 16 : 21,
+        baseSize: isPortraitOrMobile ? 15 : 21,
         speed: 0.7 + Math.random() * 1.1
       });
     }
 
-    // 2. Buat partikel hati merah 3D
     for (let i = 0; i < totalHearts; i++) {
       wordParticles.push({
         isHeart: true,
@@ -631,14 +687,22 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function renderWords3D() {
-      const width = window.innerWidth;
-      const height = window.innerHeight;
+      const currentSize = getScreenSize();
+      if (
+        currentSize.w !== canvasLogicalW ||
+        currentSize.h !== canvasLogicalH ||
+        wordsCanvas.width === 0
+      ) {
+        resizeWordsCanvas();
+      }
+
+      const width = canvasLogicalW || 360;
+      const height = canvasLogicalH || 640;
       const centerX = width / 2;
       const centerY = height / 2;
-      const fov = isPortraitOrMobile ? 430 : 540;
-      const cameraZ = isPortraitOrMobile ? 540 : 650;
+      const fov = isPortraitOrMobile ? 420 : 540;
+      const cameraZ = isPortraitOrMobile ? 520 : 650;
 
-      // Haluskan rotasi 3D
       currentRotX += (targetRotX - currentRotX) * 0.1;
       currentRotY += (targetRotY - currentRotY) * 0.1;
 
@@ -660,11 +724,9 @@ document.addEventListener('DOMContentLoaded', () => {
           p.x = (Math.random() - 0.5) * spreadX * 2;
         }
 
-        // Rotasi sumbu Y
         const x1 = p.x * cosY - p.z * sinY;
         const z1 = p.x * sinY + p.z * cosY;
 
-        // Rotasi sumbu X
         const y2 = p.y * cosX - z1 * sinX;
         const z2 = p.y * sinX + z1 * cosX;
 
@@ -684,31 +746,28 @@ document.addEventListener('DOMContentLoaded', () => {
         });
       }
 
-      // Urutkan dari yang terjauh ke terdekat agar objek depan menutupi objek belakang
       projectedList.sort((a, b) => b.depth - a.depth);
 
       for (let i = 0; i < projectedList.length; i++) {
         const item = projectedList[i];
         const { p, screenX, screenY, scale } = item;
-        const alpha = Math.max(0.25, Math.min(1, scale * 0.95));
+        const alpha = Math.max(0.28, Math.min(1, scale * 0.95));
 
         wordsCtx.globalAlpha = alpha;
 
         if (p.isHeart) {
           drawGlossyHeart(wordsCtx, screenX, screenY, p.baseSize * scale);
         } else {
-          const fontSize = Math.max(9, Math.round(p.baseSize * scale));
-          wordsCtx.font = `600 ${fontSize}px "Segoe UI", system-ui, -apple-system, sans-serif`;
+          const fontSize = Math.max(10, Math.round(p.baseSize * scale));
+          wordsCtx.font = `600 ${fontSize}px sans-serif`;
           wordsCtx.textAlign = 'center';
           wordsCtx.textBaseline = 'middle';
 
-          // Aura neon pink di tepi huruf
           wordsCtx.lineJoin = 'round';
           wordsCtx.lineWidth = Math.max(1.5, 3 * scale);
-          wordsCtx.strokeStyle = 'rgba(255, 30, 122, 0.72)';
+          wordsCtx.strokeStyle = 'rgba(255, 30, 122, 0.78)';
           wordsCtx.strokeText(p.text, screenX, screenY);
 
-          // Isi huruf putih terang
           wordsCtx.fillStyle = '#FFFFFF';
           wordsCtx.fillText(p.text, screenX, screenY);
         }
@@ -729,8 +788,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   window.addEventListener('resize', () => {
-    const viewWords = document.getElementById('view-words');
-    if (viewWords && !viewWords.classList.contains('hidden')) {
+    if (viewWordsEl && !viewWordsEl.classList.contains('hidden')) {
       resizeWordsCanvas();
     }
   });
@@ -750,8 +808,8 @@ document.addEventListener('DOMContentLoaded', () => {
       lastPointerX = x;
       lastPointerY = y;
 
-      targetRotY += dx * 0.0075;
-      targetRotX = Math.max(-1.1, Math.min(1.1, targetRotX - dy * 0.006));
+      targetRotY += dx * 0.008;
+      targetRotX = Math.max(-1.1, Math.min(1.1, targetRotX - dy * 0.0065));
     }
 
     function endDrag3D() {
@@ -762,21 +820,30 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('mousemove', (e) => moveDrag3D(e.clientX, e.clientY));
     window.addEventListener('mouseup', endDrag3D);
 
-    wordsCanvas.addEventListener('touchstart', (e) => {
-      if (e.touches.length > 0) {
-        startDrag3D(e.touches[0].clientX, e.touches[0].clientY);
-      }
-    }, { passive: true });
+    wordsCanvas.addEventListener(
+      'touchstart',
+      (e) => {
+        if (e.touches.length > 0) {
+          startDrag3D(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      },
+      { passive: true }
+    );
 
-    wordsCanvas.addEventListener('touchmove', (e) => {
-      if (!isDragging3D || e.touches.length === 0) return;
-      e.preventDefault();
-      moveDrag3D(e.touches[0].clientX, e.touches[0].clientY);
-    }, { passive: false });
+    wordsCanvas.addEventListener(
+      'touchmove',
+      (e) => {
+        if (!isDragging3D || e.touches.length === 0) return;
+        e.preventDefault();
+        moveDrag3D(e.touches[0].clientX, e.touches[0].clientY);
+      },
+      { passive: false }
+    );
 
     wordsCanvas.addEventListener('touchend', endDrag3D);
     wordsCanvas.addEventListener('touchcancel', endDrag3D);
   }
+
 
   /* ========================================================================
      8. OPSI E: ANIMASI PESAN MASUK KE DALAM KOTAK POS (POSTBOX)
