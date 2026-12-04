@@ -177,7 +177,7 @@ body {
 }
 
 /* ==========================================================================
-3. TAHAP 2: MENU BOX UTAMA
+3. TAHAP 2: MENU BOX UTAMA (GRID 2x2 UNTUK 4 OPSI)
    ========================================================================== */
 #stage-menu {
   min-height: 100vh;
@@ -226,7 +226,7 @@ body {
 }
 
 .menu-desc {
-  max-width: 500px;
+  max-width: 520px;
   margin: 0 auto 32px;
   font-size: 0.98rem;
   line-height: 1.6;
@@ -235,7 +235,7 @@ body {
 
 .menu-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 18px;
 }
 
@@ -244,7 +244,7 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 26px 18px;
+  padding: 26px 20px;
   border-radius: 22px;
   border: 1.5px solid rgba(244, 172, 183, 0.45);
   background: #FFFFFF;
@@ -313,6 +313,7 @@ body {
 .icon-music { background: #F3E8FF; color: #9333EA; }
 .icon-flowers { background: #FFE5EC; color: #E11D48; }
 .icon-cake { background: #FFF1E6; color: #EA580C; }
+.icon-words { background: #FCE7F3; color: #DB2777; }
 .icon-postbox { background: #FEE2E2; color: #DC2626; }
 
 .menu-card h3 {
@@ -381,6 +382,17 @@ body {
 .btn-back:hover {
   background: #FFF0F5;
   transform: translateX(-3px);
+}
+
+.btn-back-dark {
+  background: rgba(255, 255, 255, 0.12);
+  color: #FFB3C6;
+  border-color: rgba(255, 117, 143, 0.4);
+  box-shadow: 0 6px 20px rgba(255, 42, 133, 0.25);
+}
+
+.btn-back-dark:hover {
+  background: rgba(255, 117, 143, 0.24);
 }
 
 /* ==========================================================================
@@ -1073,7 +1085,88 @@ body {
 }
 
 /* ==========================================================================
-8. OPSI D: HALAMAN KOTAK POS & ANIMASI AMPLOP MASUK CELAH
+8. OPSI D: HALAMAN KATA-KATA 3D NEON (BISA DIPUTAR 360° & JATUH KE BAWAH)
+   ========================================================================== */
+#view-words {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: radial-gradient(circle at center, #14050e 0%, #050104 65%, #000000 100%);
+  overflow: hidden;
+  user-select: none;
+  touch-action: none;
+}
+
+.words-3d-viewport {
+  position: absolute;
+  inset: 0;
+  perspective: 850px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  overflow: hidden;
+}
+
+.words-3d-viewport:active {
+  cursor: grabbing;
+}
+
+.words-3d-world {
+  position: relative;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.falling-3d-word {
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-weight: 600;
+  color: #FFFFFF;
+  text-shadow:
+    0 0 6px #FF4D8D,
+    0 0 14px #FF1E7A,
+    0 0 28px #D90452,
+    0 0 42px rgba(255, 30, 122, 0.85);
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+.falling-3d-heart {
+  position: absolute;
+  left: 0;
+  top: 0;
+  line-height: 1;
+  filter: drop-shadow(0 0 12px rgba(255, 30, 56, 0.95));
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+.drag-hint-pill {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 45;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 117, 143, 0.35);
+  backdrop-filter: blur(8px);
+  color: #FFD1DC;
+  font-size: 0.82rem;
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+9. OPSI E: HALAMAN KOTAK POS & ANIMASI AMPLOP MASUK CELAH
    ========================================================================== */
 #view-postbox {
   display: flex;
@@ -1295,7 +1388,7 @@ body {
 }
 
 /* ==========================================================================
-9. RESPONSIVE DESIGN
+10. RESPONSIVE DESIGN
    ========================================================================== */
 @media (max-width: 720px) {
   .menu-modal { padding: 30px 20px; }
