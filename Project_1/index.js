@@ -500,7 +500,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-/* ========================================================================
+  /* ========================================================================
      7. OPSI D: HALAMAN KATA-KATA 3D NEON (CANVAS 3D UNTUK TAB, HP & LAPTOP)
      ======================================================================== */
   const CUSTOM_3D_MESSAGES = [
@@ -777,7 +777,6 @@ document.addEventListener('DOMContentLoaded', () => {
     wordsCanvas.addEventListener('touchend', endDrag3D);
     wordsCanvas.addEventListener('touchcancel', endDrag3D);
   }
-
 
   /* ========================================================================
      8. OPSI E: ANIMASI PESAN MASUK KE DALAM KOTAK POS (POSTBOX)
