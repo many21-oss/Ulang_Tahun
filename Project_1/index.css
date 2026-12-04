@@ -1085,7 +1085,7 @@ body {
 }
 
 /* ==========================================================================
-8. OPSI D: HALAMAN KATA-KATA 3D NEON (BISA DIPUTAR 360° & JATUH KE BAWAH)
+8. OPSI D: HALAMAN KATA-KATA 3D NEON (OPTIMAL UNTUK HP, TABLET & LAPTOP)
    ========================================================================== */
 #view-words {
   position: fixed;
@@ -1094,18 +1094,21 @@ body {
   background: radial-gradient(circle at center, #14050e 0%, #050104 65%, #000000 100%);
   overflow: hidden;
   user-select: none;
+  -webkit-user-select: none;
   touch-action: none;
 }
 
 .words-3d-viewport {
   position: absolute;
   inset: 0;
-  perspective: 850px;
+  -webkit-perspective: 750px;
+  perspective: 750px;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: grab;
   overflow: hidden;
+  touch-action: none;
 }
 
 .words-3d-viewport:active {
@@ -1114,8 +1117,9 @@ body {
 
 .words-3d-world {
   position: relative;
-  width: 0;
-  height: 0;
+  width: 10px;
+  height: 10px;
+  -webkit-transform-style: preserve-3d;
   transform-style: preserve-3d;
   pointer-events: none;
 }
@@ -1129,11 +1133,11 @@ body {
   font-weight: 600;
   color: #FFFFFF;
   text-shadow:
-    0 0 6px #FF4D8D,
-    0 0 14px #FF1E7A,
-    0 0 28px #D90452,
-    0 0 42px rgba(255, 30, 122, 0.85);
-  will-change: transform, opacity;
+    0 0 8px #FF4D8D,
+    0 0 18px #FF1E7A;
+  -webkit-backface-visibility: visible;
+  backface-visibility: visible;
+  will-change: transform;
   pointer-events: none;
 }
 
@@ -1142,8 +1146,10 @@ body {
   left: 0;
   top: 0;
   line-height: 1;
-  filter: drop-shadow(0 0 12px rgba(255, 30, 56, 0.95));
-  will-change: transform, opacity;
+  text-shadow: 0 0 12px rgba(255, 30, 56, 0.9);
+  -webkit-backface-visibility: visible;
+  backface-visibility: visible;
+  will-change: transform;
   pointer-events: none;
 }
 
@@ -1155,9 +1161,10 @@ body {
   z-index: 45;
   padding: 9px 18px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 117, 143, 0.35);
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 117, 143, 0.4);
   backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   color: #FFD1DC;
   font-size: 0.82rem;
   font-weight: 500;
