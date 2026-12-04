@@ -1085,72 +1085,35 @@ body {
 }
 
 /* ==========================================================================
-8. OPSI D: HALAMAN KATA-KATA 3D NEON (OPTIMAL UNTUK HP, TABLET & LAPTOP)
+8. OPSI D: HALAMAN KATA-KATA 3D NEON (CANVAS 3D ANTI-BLANK DI TAB & HP)
    ========================================================================== */
 #view-words {
   position: fixed;
   inset: 0;
+  width: 100vw;
+  height: 100vh;
   z-index: 30;
-  background: radial-gradient(circle at center, #14050e 0%, #050104 65%, #000000 100%);
+  background: radial-gradient(circle at center, #180611 0%, #070105 65%, #000000 100%);
   overflow: hidden;
   user-select: none;
   -webkit-user-select: none;
   touch-action: none;
 }
 
-.words-3d-viewport {
-  position: absolute;
-  inset: 0;
-  -webkit-perspective: 750px;
-  perspective: 750px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+#words-3d-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
   cursor: grab;
-  overflow: hidden;
   touch-action: none;
 }
 
-.words-3d-viewport:active {
+#words-3d-canvas:active {
   cursor: grabbing;
 }
 
-.words-3d-world {
-  position: relative;
-  width: 10px;
-  height: 10px;
-  -webkit-transform-style: preserve-3d;
-  transform-style: preserve-3d;
-  pointer-events: none;
-}
-
-.falling-3d-word {
-  position: absolute;
-  left: 0;
-  top: 0;
-  white-space: nowrap;
-  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-  font-weight: 600;
-  color: #FFFFFF;
-  text-shadow:
-    0 0 8px #FF4D8D,
-    0 0 18px #FF1E7A;
-  -webkit-backface-visibility: visible;
-  backface-visibility: visible;
-  will-change: transform;
-  pointer-events: none;
-}
-
-.falling-3d-heart {
-  position: absolute;
-  left: 0;
-  top: 0;
-  line-height: 1;
-  text-shadow: 0 0 12px rgba(255, 30, 56, 0.9);
-  -webkit-backface-visibility: visible;
-  backface-visibility: visible;
-  will-change: transform;
-  pointer-events: none;
+#view-words .btn-back-dark {
+  z-index: 9999;
 }
 
 .drag-hint-pill {
@@ -1158,11 +1121,11 @@ body {
   bottom: 22px;
   left: 50%;
   transform: translateX(-50%);
-  z-index: 45;
+  z-index: 9999;
   padding: 9px 18px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 117, 143, 0.4);
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 117, 143, 0.45);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   color: #FFD1DC;
