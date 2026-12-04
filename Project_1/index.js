@@ -1,6 +1,6 @@
 /**
  * ==========================================================================
- * WEBSITE UCAPAN ULANG TAHUN INTERAKTIF (SPA + KOTAK POS BALASAN)
+ * WEBSITE UCAPAN ULANG TAHUN INTERAKTIF (SPA + 3D NEON WORDS + KOTAK POS)
  * ==========================================================================
  */
 
@@ -95,24 +95,27 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
   /* ========================================================================
-     2. PELACAKAN 3 KEJUTAN + TOGGLE LILIN UNTUK MEMBUKA KOTAK POS
+     2. PELACAKAN 4 KEJUTAN + TOGGLE LILIN UNTUK MEMBUKA KOTAK POS
      ======================================================================== */
   const progressState = {
     music: false,
     flowers: false,
     cake: false,
-    candleBlown: false
+    candleBlown: false,
+    words: false
   };
 
   const cardMusic = document.getElementById('card-music');
   const cardFlowers = document.getElementById('card-flowers');
   const cardCake = document.getElementById('card-cake');
+  const cardWords = document.getElementById('card-words');
   const cardPostbox = document.getElementById('card-postbox');
   const floatingPostboxBtn = document.getElementById('floating-postbox-btn');
 
   function checkUnlockPostbox() {
     if (progressState.music && cardMusic) cardMusic.classList.add('completed');
     if (progressState.flowers && cardFlowers) cardFlowers.classList.add('completed');
+    if (progressState.words && cardWords) cardWords.classList.add('completed');
     if (progressState.cake && progressState.candleBlown && cardCake) {
       cardCake.classList.add('completed');
     }
@@ -121,7 +124,8 @@ document.addEventListener('DOMContentLoaded', () => {
       progressState.music &&
       progressState.flowers &&
       progressState.cake &&
-      progressState.candleBlown;
+      progressState.candleBlown &&
+      progressState.words;
 
     if (isAllCompleted) {
       if (cardPostbox) cardPostbox.classList.remove('hidden');
@@ -134,7 +138,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
   /* ========================================================================
-     3. NAVIGASI TAHAP 2 (MENU UTAMA) <-> TAHAP 3 (4 HALAMAN FITUR)
+     3. NAVIGASI TAHAP 2 (MENU UTAMA) <-> TAHAP 3 (5 HALAMAN FITUR)
      ======================================================================== */
   const menuCards = document.querySelectorAll('.menu-card');
   const backButtons = document.querySelectorAll('.btn-back');
@@ -142,21 +146,24 @@ document.addEventListener('DOMContentLoaded', () => {
     music: document.getElementById('view-music'),
     flowers: document.getElementById('view-flowers'),
     cake: document.getElementById('view-cake'),
+    words: document.getElementById('view-words'),
     postbox: document.getElementById('view-postbox')
   };
 
-  // Menghentikan SEMUA audio yang sedang diputar di seluruh halaman
   function stopAllAudio() {
     document.querySelectorAll('audio').forEach((audio) => {
       audio.pause();
       audio.currentTime = 0;
     });
     stopBirthdaySong();
+    stopFlowersSong();
     stopCakeSong();
+    stopWordsSong();
   }
 
   function openFeature(target) {
     stopAllAudio();
+    stopWords3DScene();
 
     if (stageMenu) stageMenu.classList.add('hidden');
     Object.values(views).forEach((v) => {
@@ -178,6 +185,9 @@ document.addEventListener('DOMContentLoaded', () => {
     } else if (target === 'cake') {
       progressState.cake = true;
       initCakeScene();
+    } else if (target === 'words') {
+      progressState.words = true;
+      initWords3DScene();
     } else if (target === 'postbox') {
       if (floatingPostboxBtn) floatingPostboxBtn.classList.add('hidden');
     }
@@ -188,6 +198,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function backToMenu() {
     stopAllAudio();
     clearPetals();
+    stopWords3DScene();
 
     Object.values(views).forEach((v) => {
       if (v) v.classList.add('hidden');
@@ -223,7 +234,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const lyricsBox = document.getElementById('lyrics-box');
   const lyricsLines = lyricsBox ? lyricsBox.querySelectorAll('.lyrics-line') : [];
 
-  const customAudio = document.getElementById('custom-audio') || new Audio('Lagu.mp3');
+  const customAudio = document.getElementById('custom-audio') || new Audio('Firasat - Marcell Lirik Lagu.mp3');
   customAudio.loop = true;
 
   let isPlaying = false;
@@ -301,7 +312,7 @@ document.addEventListener('DOMContentLoaded', () => {
         updatePlayerUI(true);
       })
       .catch((err) => {
-        console.warn('Gagal memutar Lagu.mp3:', err);
+        console.warn('Gagal memutar Firasat - Marcell Lirik Lagu.mp3:', err);
         isPlaying = false;
         updatePlayerUI(false);
       });
@@ -343,6 +354,12 @@ document.addEventListener('DOMContentLoaded', () => {
     flowersAudio.play().catch((err) => {
       console.warn('Gagal memutar flowers.mp3:', err);
     });
+  }
+
+  function stopFlowersSong() {
+    if (!flowersAudio) return;
+    flowersAudio.pause();
+    flowersAudio.currentTime = 0;
   }
 
   function spawnPetal() {
@@ -398,7 +415,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!cakeAudio) return;
     cakeAudio.currentTime = 0;
     cakeAudio.play().catch((err) => {
-      console.warn('Gagal memutar hbd.mp3 (pastikan file hbd.mp3 ada di folder yang sama):', err);
+      console.warn('Gagal memutar hbd.mp3:', err);
     });
   }
 
@@ -443,7 +460,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // Saat toggle dipencet: lilin padam & lagu langsung mati
   if (candleToggle) {
     candleToggle.addEventListener('change', () => {
       if (candleToggle.checked) {
@@ -486,7 +502,166 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
   /* ========================================================================
-     7. OPSI D: ANIMASI PESAN MASUK KE DALAM KOTAK POS (POSTBOX)
+     7. OPSI D: HALAMAN KATA-KATA 3D NEON (BISA DIPUTAR 360° & JATUH KE BAWAH)
+     ======================================================================== */
+  // Silakan ubah / tambah daftar kalimat dari Anda di bawah ini:
+ const CUSTOM_3D_MESSAGES = [
+    'Happy 18th birthday, Nailull! 🎉',
+    'Semoga kamu selalu bahagia 💖',
+    'Makasih ya udah jadi orang yang baik',
+    'Semoga hari ini menyenangkan buat kamu ✨',
+    'dan jangan lupa terus semangat menjalani hari-hari ke depan',
+    'dan semua hal baik selalu datang ke kamu',
+    'Tetap jadi orang yang ceria 🌸',
+    'sehat selalu ya',
+    'Panjang umur & tercapai semua impianmu',
+    'For You, Nailull 💕',
+    'semoga semua doa dan harapan baik selalu bersama kamu',
+    'dan semoga semua hal indah selalu menghampiri diri kamu'
+  ];
+
+  const wordsViewport = document.getElementById('words-3d-viewport');
+  const wordsWorld = document.getElementById('words-3d-world');
+  const wordsAudio = document.getElementById('words-audio');
+
+  let wordsAnimFrame = null;
+  let wordParticles = [];
+  let targetRotX = -6;
+  let targetRotY = -12;
+  let currentRotX = -6;
+  let currentRotY = -12;
+  let isDragging3D = false;
+  let lastPointerX = 0;
+  let lastPointerY = 0;
+
+  function startWordsSong() {
+    if (!wordsAudio) return;
+    wordsAudio.currentTime = 0;
+    wordsAudio.play().catch((err) => {
+      console.warn('Audio halaman 3D tidak diputar:', err);
+    });
+  }
+
+  function stopWordsSong() {
+    if (!wordsAudio) return;
+    wordsAudio.pause();
+    wordsAudio.currentTime = 0;
+  }
+
+  function initWords3DScene() {
+    if (!wordsWorld) return;
+    stopWords3DScene();
+    startWordsSong();
+
+    wordsWorld.innerHTML = '';
+    wordParticles = [];
+
+    targetRotX = -6;
+    targetRotY = -12;
+    currentRotX = -6;
+    currentRotY = -12;
+
+    const spreadX = Math.max(window.innerWidth * 0.72, 420);
+    const spreadY = Math.max(window.innerHeight * 0.85, 520);
+
+    // 1. Buat 48 teks neon melayang di berbagai kedalaman 3D (Z)
+    for (let i = 0; i < 48; i++) {
+      const el = document.createElement('div');
+      el.className = 'falling-3d-word';
+      el.textContent = CUSTOM_3D_MESSAGES[i % CUSTOM_3D_MESSAGES.length];
+
+      const z = -480 + Math.random() * 760; // Kedalaman 3D dari jauh (-480) ke dekat (+280)
+      const x = (Math.random() - 0.5) * spreadX * 2.2;
+      const y = (Math.random() - 0.5) * spreadY * 2.2;
+      const speed = 0.65 + ((z + 480) / 760) * 1.45; // Yang lebih dekat jatuh lebih cepat
+      const fontSize = Math.round(14 + ((z + 480) / 760) * 18);
+
+      el.style.fontSize = `${fontSize}px`;
+      el.style.opacity = `${0.45 + ((z + 480) / 760) * 0.55}`;
+      wordsWorld.appendChild(el);
+
+      wordParticles.push({ el, x, y, z, speed, spreadY, isHeart: false });
+    }
+
+    // 2. Buat 22 hati merah 3D yang ikut jatuh & berputar
+    for (let i = 0; i < 22; i++) {
+      const el = document.createElement('div');
+      el.className = 'falling-3d-heart';
+      el.textContent = '❤️';
+
+      const z = -450 + Math.random() * 700;
+      const x = (Math.random() - 0.5) * spreadX * 2.1;
+      const y = (Math.random() - 0.5) * spreadY * 2.2;
+      const speed = 0.75 + ((z + 450) / 700) * 1.5;
+      const size = Math.round(16 + ((z + 450) / 700) * 26);
+
+      el.style.fontSize = `${size}px`;
+      wordsWorld.appendChild(el);
+
+      wordParticles.push({ el, x, y, z, speed, spreadY, isHeart: true });
+    }
+
+    function animateWords3D() {
+      // Haluskan gerakan rotasi 3D
+      currentRotX += (targetRotX - currentRotX) * 0.1;
+      currentRotY += (targetRotY - currentRotY) * 0.1;
+
+      wordsWorld.style.transform = `rotateX(${currentRotX}deg) rotateY(${currentRotY}deg)`;
+
+      for (let i = 0; i < wordParticles.length; i++) {
+        const p = wordParticles[i];
+        p.y += p.speed;
+
+        // Jika melewati batas bawah, munculkan lagi dari atas
+        if (p.y > p.spreadY) {
+          p.y = -p.spreadY;
+        }
+
+        // Lawan sedikit rotasi Y agar tulisan tetap terbaca jelas saat diputar
+        const counterRotY = p.isHeart ? -currentRotY : -currentRotY * 0.35;
+        p.el.style.transform = `translate3d(${p.x}px, ${p.y}px, ${p.z}px) rotateY(${counterRotY}deg)`;
+      }
+
+      wordsAnimFrame = requestAnimationFrame(animateWords3D);
+    }
+
+    wordsAnimFrame = requestAnimationFrame(animateWords3D);
+  }
+
+  function stopWords3DScene() {
+    if (wordsAnimFrame) {
+      cancelAnimationFrame(wordsAnimFrame);
+      wordsAnimFrame = null;
+    }
+  }
+
+  // Event Kontrol Putar 3D (Mouse & Sentuhan Layar)
+  if (wordsViewport) {
+    wordsViewport.addEventListener('pointerdown', (e) => {
+      isDragging3D = true;
+      lastPointerX = e.clientX;
+      lastPointerY = e.clientY;
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!isDragging3D) return;
+      const deltaX = e.clientX - lastPointerX;
+      const deltaY = e.clientY - lastPointerY;
+      lastPointerX = e.clientX;
+      lastPointerY = e.clientY;
+
+      targetRotY += deltaX * 0.38;
+      targetRotX = Math.max(-65, Math.min(65, targetRotX - deltaY * 0.28));
+    });
+
+    window.addEventListener('pointerup', () => {
+      isDragging3D = false;
+    });
+  }
+
+
+  /* ========================================================================
+     8. OPSI E: ANIMASI PESAN MASUK KE DALAM KOTAK POS (POSTBOX)
      ======================================================================== */
   const replyForm = document.getElementById('reply-form');
   const senderNameInput = document.getElementById('sender-name');
